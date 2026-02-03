@@ -1,0 +1,14 @@
+build/
+install/
+log/
+*.pyc
+__pycache__/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+
+
+
+

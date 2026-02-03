@@ -1,0 +1,168 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="human_victim_2">
+    <static>true</static>
+    <pose>0 0 0 0 0 0</pose>
+    
+    <link name="torso">
+      <pose>0 0 0.25 1.57 0 0</pose>
+      <collision name="torso_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.20</radius>
+            <length>0.80</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="torso_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.20</radius>
+            <length>0.80</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.55 0.15 1</ambient>
+          <diffuse>0.95 0.55 0.15 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      
+      <!-- ArUco Marker ID 2 on torso -->
+      <visual name="aruco_marker">
+        <pose>0 0 0.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.30 0.30 0.01</size>
+          </box>
+        </geometry>
+        <material>
+          <script>
+            <uri>model://human_victim_2/materials/scripts</uri>
+            <uri>model://human_victim_2/materials/textures</uri>
+            <name>ArUcoMarker2</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+    
+    <link name="head">
+      <pose>0.50 0 0.25 0 0 0</pose>
+      <collision name="head_collision">
+        <geometry>
+          <sphere>
+            <radius>0.12</radius>
+          </sphere>
+        </geometry>
+      </collision>
+      <visual name="head_visual">
+        <geometry>
+          <sphere>
+            <radius>0.12</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.85 0.70 0.60 1</ambient>
+          <diffuse>0.85 0.70 0.60 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    
+    <link name="left_arm">
+      <pose>0.15 0.25 0.25 0 1.57 0.5</pose>
+      <collision name="left_arm_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>0.55</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="left_arm_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>0.55</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.55 0.15 1</ambient>
+          <diffuse>0.95 0.55 0.15 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    
+    <link name="right_arm">
+      <pose>0.15 -0.25 0.25 0 1.57 -0.5</pose>
+      <collision name="right_arm_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>0.55</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="right_arm_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>0.55</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.55 0.15 1</ambient>
+          <diffuse>0.95 0.55 0.15 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    
+    <link name="left_leg">
+      <pose>-0.35 0.12 0.25 0 1.57 0</pose>
+      <collision name="left_leg_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.85</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="left_leg_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.85</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.4 1</ambient>
+          <diffuse>0.2 0.2 0.4 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    
+    <link name="right_leg">
+      <pose>-0.35 -0.12 0.25 0 1.57 0</pose>
+      <collision name="right_leg_collision">
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.85</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="right_leg_visual">
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.85</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.4 1</ambient>
+          <diffuse>0.2 0.2 0.4 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    
+  </model>
+</sdf>

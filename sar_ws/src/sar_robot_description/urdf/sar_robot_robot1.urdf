@@ -1,0 +1,288 @@
+<?xml version="1.0"?>
+<robot name="robot1_sar_robot">
+
+  <!-- Base link -->
+  <link name="robot1_base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.5 0.4 0.2"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.2 0.4 0.8 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.5 0.4 0.2"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="20"/>
+      <inertia ixx="0.4" ixy="0" ixz="0" iyy="0.4" iyz="0" izz="0.4"/>
+    </inertial>
+  </link>
+
+  <!-- Wheels -->
+  <link name="robot1_left_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <link name="robot1_right_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <joint name="robot1_left_wheel_joint" type="continuous">
+    <parent link="robot1_base_link"/>
+    <child link="robot1_left_wheel"/>
+    <origin xyz="0 0.2 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="robot1_right_wheel_joint" type="continuous">
+    <parent link="robot1_base_link"/>
+    <child link="robot1_right_wheel"/>
+    <origin xyz="0 -0.2 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- LiDAR (base_laser naming for SLAM/Nav2 conventions) -->
+  <link name="robot1_base_laser">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.8 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="robot1_laser_joint" type="fixed">
+    <parent link="robot1_base_link"/>
+    <child link="robot1_base_laser"/>
+    <origin xyz="0.25 0 0.15" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Camera -->
+  <link name="robot1_camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.08 0.03"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.08 0.03"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="robot1_camera_joint" type="fixed">
+    <parent link="robot1_base_link"/>
+    <child link="robot1_camera_link"/>
+    <origin xyz="0.25 0 0.12" rpy="0 0 0"/>
+  </joint>
+
+  <!-- IMU -->
+  <link name="robot1_imu_link">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="robot1_imu_joint" type="fixed">
+    <parent link="robot1_base_link"/>
+    <child link="robot1_imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Gazebo plugins -->
+  <gazebo>
+    <plugin name="robot1_diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>/robot1</namespace>
+      </ros>
+      <left_joint>robot1_left_wheel_joint</left_joint>
+      <right_joint>robot1_right_wheel_joint</right_joint>
+      <wheel_separation>0.4</wheel_separation>
+      <wheel_diameter>0.2</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+      <odometry_frame>robot1_odom</odometry_frame>
+      <robot_base_frame>robot1_base_link</robot_base_frame>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_rate>20.0</odometry_rate>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="robot1_base_laser">
+    <material>Gazebo/Red</material>
+    <sensor type="ray" name="robot1_laser">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>40</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.10</min>
+          <max>30.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="robot1_laser_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/robot1</namespace>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>robot1_base_laser</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="robot1_camera_link">
+    <material>Gazebo/Gray</material>
+    <sensor type="camera" name="robot1_camera">
+      <update_rate>30</update_rate>
+      <camera name="robot1_head">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <plugin name="robot1_camera_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/robot1</namespace>
+          <remapping>image_raw:=camera/image_raw</remapping>
+          <remapping>camera_info:=camera/camera_info</remapping>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>robot1_camera_link</frame_name>
+        <hack_baseline>0.07</hack_baseline>
+        <min_depth>0.02</min_depth>
+        <max_depth>300</max_depth>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- REAL collision detection: contact sensor + gazebo_ros_bumper -->
+  <gazebo reference="robot1_base_link">
+    <sensor name="robot1_contact" type="contact">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <contact>
+        <collision>robot1_base_link_collision</collision>
+      </contact>
+      <plugin name="robot1_bumper_plugin" filename="libgazebo_ros_bumper.so">
+        <ros>
+          <namespace>/robot1</namespace>
+          <remapping>~/out:=contacts</remapping>
+        </ros>
+        <frame_name>robot1_base_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="robot1_imu_link">
+    <sensor type="imu" name="robot1_imu_sensor">
+      <plugin filename="libgazebo_ros_imu_sensor.so" name="robot1_imu_plugin">
+        <ros>
+          <namespace>/robot1</namespace>
+          <remapping>~/out:=imu</remapping>
+        </ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+
+</robot>
+

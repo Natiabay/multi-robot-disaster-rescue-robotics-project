@@ -1,0 +1,19 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+*.pyc
+__pycache__/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Exclude all .md files except README.md
+*.md
+!README.md
+!**/README.md
+
+# Generated/runtime data (avoid duplicates and large logs)
+sar_ws/metrics/
+sar_ws/results/

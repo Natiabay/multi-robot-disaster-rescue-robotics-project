@@ -1,0 +1,93 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Shared Map1
+      Splitter Ratio: 0.5
+    Tree Height: 550
+  - Class: rviz_common/Selection
+    Name: Selection
+  - Class: rviz_common/Tool Properties
+    Name: Tool Properties
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.7
+      Class: rviz_default_plugins/Map
+      Color Scheme: map
+      Name: Shared Map
+      Topic: /shared_map
+      Use Timestamp: false
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Frame Timeout: 15.0
+      Marker Scale: 1.0
+      Name: TF
+      Show Axes: false
+      Show Names: true
+      Show Arrows: true
+      Value: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: robot1 Scan
+      Topic: /robot1/scan
+      Queue Size: 10
+      Size (Pixels): 3
+      Style: Points
+      Color: 255; 25; 0
+      Value: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: robot2 Scan
+      Topic: /robot2/scan
+      Queue Size: 10
+      Size (Pixels): 3
+      Style: Points
+      Color: 0; 200; 255
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: robot1 Victims
+      Topic: /robot1/victim_markers
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: robot2 Victims
+      Topic: /robot2/victim_markers
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Name: robot1 Camera
+      Topic: /robot1/camera/image_raw
+      Value: false
+    - Class: rviz_default_plugins/Image
+      Name: robot2 Camera
+      Topic: /robot2/camera/image_raw
+      Value: false
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: robot1_map
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 15
+      Focal Point: 0; 0; 0
+      Pitch: 0.7
+      Yaw: 0.7
+Window Geometry:
+  Height: 900
+  Width: 1400
+  X: 50
+  Y: 50
+
