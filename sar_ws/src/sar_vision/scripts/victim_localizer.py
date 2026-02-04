@@ -29,6 +29,7 @@ class VictimLocalizer(Node):
         self.declare_parameter('max_detection_range', 5.0)
         self.declare_parameter('min_detection_range', 0.5)
         self.declare_parameter('use_lidar_depth', True)  # Use LiDAR for depth estimation
+        self.declare_parameter('laser_frame', 'base_laser')  # TurtleBot3 uses base_scan
         
         self.robot_namespace = self.get_parameter('robot_namespace').get_parameter_value().string_value
         detection_topic = self.get_parameter('detection_topic').get_parameter_value().string_value
@@ -37,8 +38,15 @@ class VictimLocalizer(Node):
         self.max_range = self.get_parameter('max_detection_range').get_parameter_value().double_value
         self.min_range = self.get_parameter('min_detection_range').get_parameter_value().double_value
         self.use_lidar_depth = self.get_parameter('use_lidar_depth').get_parameter_value().bool_value
-        
-        # Namespace handling
+        self.laser_frame = self.get_parameter('laser_frame').get_parameter_value().string_value
+
+        # Base name for TF frames (must match SLAM map_frame and URDF: robot1_map, robot1_camera_link, robot1_base_scan)
+        self.base_name = (self.robot_namespace or "").strip().strip("/") or "robot0"
+        self.map_frame = f"{self.base_name}_map"
+        self.camera_frame = f"{self.base_name}_camera_link"
+        self.laser_tf_frame = f"{self.base_name}_{self.laser_frame}"
+
+        # Namespace handling for topics
         ns = f'/{self.robot_namespace}' if self.robot_namespace else ''
         
         # TF
@@ -126,8 +134,8 @@ class VictimLocalizer(Node):
             # Get transform from camera to laser
             ns = f'/{self.robot_namespace}' if self.robot_namespace else ''
             transform = self.tf_buffer.lookup_transform(
-                f'{ns}/base_laser',
-                f'{ns}/camera_link',
+                self.laser_tf_frame,
+                self.camera_frame,
                 rclpy.time.Time()
             )
             
@@ -179,10 +187,10 @@ class VictimLocalizer(Node):
         try:
             ns = f'/{self.robot_namespace}' if self.robot_namespace else ''
             
-            # Get transform from camera to map using TF
+            # Get transform from camera to map using TF (frames must match SLAM: robot1_map, robot1_camera_link)
             transform = self.tf_buffer.lookup_transform(
-                f'{ns}/map',
-                f'{ns}/camera_link',
+                self.map_frame,
+                self.camera_frame,
                 header.stamp,
                 timeout=rclpy.duration.Duration(seconds=0.5)
             )
@@ -234,7 +242,7 @@ class VictimLocalizer(Node):
             
             # Create point in camera frame
             point_cam = PointStamped()
-            point_cam.header.frame_id = f'{ns}/camera_link'
+            point_cam.header.frame_id = self.camera_frame
             point_cam.header.stamp = header.stamp
             point_cam.point.x = x_cam
             point_cam.point.y = y_cam
@@ -285,7 +293,7 @@ class VictimLocalizer(Node):
             
             # Publish victim pose with metadata
             pose = PoseStamped()
-            pose.header.frame_id = f'{ns}/map'
+            pose.header.frame_id = self.map_frame
             pose.header.stamp = current_time.to_msg()
             pose.pose.position.x = self.detected_victims[victim_id]['x']
             pose.pose.position.y = self.detected_victims[victim_id]['y']
@@ -325,7 +333,7 @@ class VictimLocalizer(Node):
         
         for vid, victim in self.detected_victims.items():
             marker = Marker()
-            marker.header.frame_id = f'{ns}/map'
+            marker.header.frame_id = self.map_frame
             marker.header.stamp = self.get_clock().now().to_msg()
             marker.id = vid
             marker.type = Marker.SPHERE

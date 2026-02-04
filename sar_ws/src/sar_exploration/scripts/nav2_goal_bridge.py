@@ -27,7 +27,13 @@ class Nav2GoalBridge(Node):
         # Namespace handling
         ns = f'/{self.robot_namespace}' if self.robot_namespace else ''
         
-        # Subscriber for exploration goals
+        # Subscribers: rescue goals (priority) and exploration goals
+        self.rescue_goal_sub = self.create_subscription(
+            PoseStamped,
+            f'{ns}/rescue_goal_pose',
+            self.rescue_goal_callback,
+            10
+        )
         self.goal_sub = self.create_subscription(
             PoseStamped,
             f'{ns}/goal_pose',
@@ -59,6 +65,8 @@ class Nav2GoalBridge(Node):
         # State
         self.current_goal_handle = None
         self.waiting_for_server = False
+        self.last_rescue_goal_time = 0.0  # sim time of last rescue goal (priority window)
+        self.rescue_priority_sec = 25.0  # ignore exploration goals for this long after rescue
         
         self.get_logger().info(f'Nav2 Goal Bridge initialized for namespace: {ns}')
         self.get_logger().info(f'Waiting for Nav2 action server: {action_name}')
@@ -98,28 +106,36 @@ class Nav2GoalBridge(Node):
             self.waiting_for_server = False
             self.server_timer.cancel()
     
+    def _now_sec(self):
+        return self.get_clock().now().nanoseconds * 1e-9
+
+    def rescue_goal_callback(self, msg: PoseStamped):
+        """Rescue goal (approach victim at safe distance) — always send."""
+        self.last_rescue_goal_time = self._now_sec()
+        self._send_goal(msg, is_rescue=True)
+
     def goal_callback(self, msg: PoseStamped):
-        """Handle incoming goal from exploration algorithm"""
+        """Handle incoming goal from exploration (skip if recently sent rescue goal)."""
+        if self._now_sec() - self.last_rescue_goal_time < self.rescue_priority_sec:
+            self.get_logger().debug('Skipping exploration goal (rescue priority window)')
+            return
+        self._send_goal(msg, is_rescue=False)
+
+    def _send_goal(self, msg: PoseStamped, is_rescue: bool = False):
+        """Send goal to Nav2."""
         if self.waiting_for_server:
             self.get_logger().warn('Nav2 server not ready, ignoring goal')
             return
-        
         if not self.nav2_client.wait_for_server(timeout_sec=0.5):
             self.get_logger().warn('Nav2 server not available, ignoring goal')
             return
-        
-        # Cancel current goal if exists
         if self.current_goal_handle is not None:
             self.get_logger().info('Cancelling previous goal')
             self.current_goal_handle.cancel_goal_async()
-        
-        # Create Nav2 goal
         goal_msg = NavigateToPose.Goal()
         goal_msg.pose = msg
-        
-        # Send goal to Nav2
-        self.get_logger().info(f'Sending goal to Nav2: ({msg.pose.position.x:.2f}, {msg.pose.position.y:.2f})')
-        
+        label = 'Rescue' if is_rescue else 'Exploration'
+        self.get_logger().info(f'{label} goal to Nav2: ({msg.pose.position.x:.2f}, {msg.pose.position.y:.2f})')
         send_goal_future = self.nav2_client.send_goal_async(
             goal_msg,
             feedback_callback=self.feedback_callback

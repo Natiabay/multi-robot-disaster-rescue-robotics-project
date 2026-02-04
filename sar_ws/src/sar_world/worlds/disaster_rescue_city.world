@@ -398,6 +398,34 @@
       </link>
     </model>
 
+    <!-- Partially collapsed ceiling - overhead obstacle (narrow corridor) -->
+    <model name="collapsed_1_partial_ceiling">
+      <static>true</static>
+      <pose>4 -6 2.4 0.12 0.08 0.3</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4 3 0.25</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 3 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/CeilingTiled</name>
+            </script>
+          </material>
+        </visual>
+      </link>
+    </model>
+
     <!-- HUMAN VICTIM 1 - Trapped under debris -->
     <include>
       <uri>model://human_victim_1</uri>
@@ -923,6 +951,22 @@
         </visual>
       </link>
     </model>
+
+    <!-- ========== HUMAN VICTIMS ========== -->
+    
+    <!-- Victim 1 - Trapped in collapsed building debris area -->
+    <include>
+      <uri>model://human_victim_1</uri>
+      <pose>3.5 -5.5 0.15 1.57 0 0.3</pose>
+      <name>victim_1_trapped</name>
+    </include>
+
+    <!-- Victim 2 - Lying in open debris area -->
+    <include>
+      <uri>model://human_victim_2</uri>
+      <pose>4.5 5 0.15 1.57 0 1.2</pose>
+      <name>victim_2_lying</name>
+    </include>
 
   </world>
 </sdf>

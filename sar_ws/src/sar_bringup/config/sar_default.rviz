@@ -56,14 +56,22 @@ Visualization Manager:
       Name: robot2 Victims
       Topic: /robot2/victim_markers
       Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Description Topic: /robot1/robot_description
+      Name: Robot1 Model
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Description Topic: /robot2/robot_description
+      Name: Robot2 Model
+      Value: true
     - Class: rviz_default_plugins/Image
       Name: robot1 Camera
       Topic: /robot1/camera/image_raw
-      Value: false
+      Value: true
     - Class: rviz_default_plugins/Image
       Name: robot2 Camera
       Topic: /robot2/camera/image_raw
-      Value: false
+      Value: true
   Global Options:
     Background Color: 48; 48; 48
     Fixed Frame: robot1_map

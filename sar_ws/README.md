@@ -31,6 +31,7 @@ Exploration (sar_exploration)
 
 Nav2 bridge (sar_exploration)
   └── nav2_goal_bridge.py -> NavigateToPose action (per robot)
+  └── rescue_approach.py  -> /robotX/rescue_goal_pose (approach victim, stop at safe distance)
 
 Vision (sar_vision)
   ├── victim_detector.py  -> /robotX/victim_detections (Detection2DArray)
@@ -82,6 +83,10 @@ source /opt/ros/humble/setup.bash
 colcon build --symlink-install
 source install/setup.bash
 ```
+
+## Default run (autonomous rescue >95% integration)
+
+The default launch uses **disaster_rescue_city.world** (two collapsed + two intact buildings, two human victims), **TurtleBot3 Waffle** robots spawned at (-7, 0) and (-6, 0), and **rescue_approach**: when a victim is detected by camera, the robot receives a Nav2 goal at a safe distance and approaches the victim.
 
 ## Run (full two-robot system)
 

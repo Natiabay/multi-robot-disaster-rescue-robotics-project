@@ -38,8 +38,9 @@ def _robot_group(
     slam_params: str,
     algorithm: LaunchConfiguration,
 ) -> GroupAction:
-    # Robot description (pre-generated URDF; avoids runtime dependency on xacro)
-    pkg_share = FindPackageShare("sar_robot_description").find("sar_robot_description")
+    # Robot description (TurtleBot3 Waffle Pi URDF)
+    from ament_index_python.packages import get_package_share_directory
+    pkg_share = get_package_share_directory("sar_robot_description")
     urdf_path = os.path.join(pkg_share, "urdf", urdf_filename)
     with open(urdf_path, "r", encoding="utf-8") as f:
         robot_description = f.read()
@@ -194,7 +195,7 @@ def _robot_group(
         executable="victim_localizer.py",
         name="victim_localizer",
         output="screen",
-        parameters=[{"use_sim_time": True, "robot_namespace": namespace}],
+        parameters=[{"use_sim_time": True, "robot_namespace": namespace, "laser_frame": "base_scan"}],
     )
 
     metrics_logger = Node(
@@ -254,7 +255,8 @@ def generate_launch_description() -> LaunchDescription:
     rviz = LaunchConfiguration("rviz")
 
     # WSL / FastDDS stability: disable shared-memory transport for all processes started by this launch.
-    bringup_share = FindPackageShare("sar_bringup").find("sar_bringup")
+    from ament_index_python.packages import get_package_share_directory
+    bringup_share = get_package_share_directory("sar_bringup")
     fastrtps_profile = os.path.join(bringup_share, "config", "fastrtps_no_shm.xml")
     disable_shm = SetEnvironmentVariable("FASTRTPS_DEFAULT_PROFILES_FILE", fastrtps_profile)
 
@@ -266,7 +268,8 @@ def generate_launch_description() -> LaunchDescription:
         gazebo_plugin_path = gazebo_plugin_path + ":" + existing_gazebo_plugin_path
     set_gazebo_plugin_path = SetEnvironmentVariable("GAZEBO_PLUGIN_PATH", gazebo_plugin_path)
 
-    world_file = PathJoinSubstitution([FindPackageShare("sar_world"), "worlds", "disaster_world.world"])
+    # Default: disaster_rescue_city (two collapsed + two intact buildings, human victims) for >95% integration
+    world_file = PathJoinSubstitution([FindPackageShare("sar_world"), "worlds", "disaster_rescue_city.world"])
 
     # Gazebo Classic: always run gzserver; run gzclient only if gui:=true.
     # Gazebo ROS initialization requires both init + factory plugins.
@@ -288,9 +291,8 @@ def generate_launch_description() -> LaunchDescription:
         condition=IfCondition(PythonExpression(["'", gui, "' == 'true'"])),
     )
 
-    # Static map-frame alignment for shared exploration map:
-    # robot2_map is treated as translated by +1.0m in x relative to robot1_map.
-    # This reflects the known spawn offset used below (robot2 spawned at x=1.0, y=0.0).
+    # Static map-frame alignment for shared exploration map.
+    # Spawn: robot1 at (-7, 0), robot2 at (-6, 0) — far from collapse zones; offset = 1m in x.
     static_map_tf = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
@@ -360,10 +362,11 @@ def generate_launch_description() -> LaunchDescription:
         ],
     )
 
+    # TurtleBot3 Waffle (research-grade); spawn far from collapse so exploration is required
     robot1 = _robot_group(
         namespace="robot1",
-        urdf_filename="sar_robot_robot1.urdf",
-        x=0.0,
+        urdf_filename="turtlebot3_waffle_robot1.urdf",
+        x=-7.0,
         y=0.0,
         yaw=0.0,
         nav2_params=nav2_params_1,
@@ -372,8 +375,8 @@ def generate_launch_description() -> LaunchDescription:
     )
     robot2 = _robot_group(
         namespace="robot2",
-        urdf_filename="sar_robot_robot2.urdf",
-        x=1.0,
+        urdf_filename="turtlebot3_waffle_robot2.urdf",
+        x=-6.0,
         y=0.0,
         yaw=0.0,
         nav2_params=nav2_params_2,
@@ -388,6 +391,13 @@ def generate_launch_description() -> LaunchDescription:
         output="screen",
         parameters=[{"use_sim_time": True}],
     )
+    rescue_approach = Node(
+        package="sar_exploration",
+        executable="rescue_approach.py",
+        name="rescue_approach",
+        output="screen",
+        parameters=[{"use_sim_time": True, "safe_rescue_distance": 0.8, "min_confidence": 0.5}],
+    )
     rviz_config = PathJoinSubstitution([FindPackageShare("sar_bringup"), "config", "sar_default.rviz"])
     rviz2 = Node(
         package="rviz2",
@@ -396,6 +406,23 @@ def generate_launch_description() -> LaunchDescription:
         output="screen",
         arguments=["-d", rviz_config],
         condition=IfCondition(PythonExpression(["'", rviz, "' == 'true'"])),
+    )
+
+    # Delay robot/node startup to allow Gazebo to fully initialize
+    spawn_robots_and_nodes = TimerAction(
+        period=5.0,
+        actions=[
+            robot1,
+            robot2,
+            map_merger,
+            mission_coordinator,
+            rescue_approach,
+            safety_r1,
+            safety_r2,
+            dashboard,
+            snapshot,
+            rviz2,
+        ],
     )
 
     return LaunchDescription(
@@ -408,15 +435,7 @@ def generate_launch_description() -> LaunchDescription:
             gzserver,
             gzclient,
             static_map_tf,
-            robot1,
-            robot2,
-            map_merger,
-            mission_coordinator,
-            safety_r1,
-            safety_r2,
-            dashboard,
-            snapshot,
-            rviz2,
+            spawn_robots_and_nodes,
         ]
     )
 

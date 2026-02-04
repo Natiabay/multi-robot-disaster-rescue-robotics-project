@@ -21,6 +21,7 @@ install(PROGRAMS
   scripts/frontier_explorer.py
   scripts/coverage_explorer.py
   scripts/nav2_goal_bridge.py
+  scripts/rescue_approach.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
